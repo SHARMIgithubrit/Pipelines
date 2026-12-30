@@ -25,7 +25,7 @@ jobs:
         with:
           context: ./Day-3/
           push: true
-          tags: ${{ secrets.DOCKER_USERNAME }}/node-app:${{ github.sha }}
+          tags: ${{ vars.DOCKER_USERNAME }}/node-app:${{ github.sha }}
 
   Deploy:
     runs-on: self-hosted
@@ -43,7 +43,7 @@ jobs:
       - name: Update Kubernetes Deployment
         shell: powershell
         run: |
-          kubectl set image deployment/node-app node-app=${{ secrets.DOCKER_USERNAME }}/node-app:${{ github.sha }}
+          kubectl set image deployment/node-app node-app=${{ vars.DOCKER_USERNAME }}/node-app:${{ github.sha }}
 
       - name: Verify Deployment
         shell: powershell
