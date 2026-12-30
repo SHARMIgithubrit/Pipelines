@@ -24,7 +24,7 @@ jobs:
         with:
           context: ./Day-3/
           push: true
-          tags: ${{ vars.DOCKERHUB_USERNAME }}/node-app:${{ github.sha }}
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/node-app:${{ github.sha }}
   deploy:
     runs-on: self-hosted
     needs: Build
@@ -70,4 +70,3 @@ jobs:
  
           Write-Host "Checking deployment..."
           kubectl get deployments
-          
