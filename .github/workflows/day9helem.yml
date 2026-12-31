@@ -1,56 +1,59 @@
+
 name: Helm Kubernetes Deployment
- 
+
 on:
   push:
     branches:
       - main
- 
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
- 
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
- 
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Docker Login
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_PASSWORD }}
- 
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       - name: Build and Push Image
         uses: docker/build-push-action@v6
         with:
           context: ./Day-3/
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/node-app:${{ github.sha }}
- 
+
       - name: Configure kubectl
         uses: azure/setup-kubectl@v4
- 
+
       - name: Create Kind Cluster
         uses: helm/kind-action@v1.10.0
         with:
           cluster_name: node-cluster
- 
+
       - name: Verify Kubernetes
         run: |
           kubectl cluster-info
           kubectl get nodes
-          kubectl get pods -A
- 
+
       - name: Install Helm
         uses: azure/setup-helm@v4
- 
-      - name: Validate Helm chart
+
+      - name: Validate Helm Chart
         run: |
           helm lint ./day-9/app/
- 
-      - name: Package Helm chart
+
+      - name: Package Helm Chart
         run: |
           helm package ./day-9/app/
- 
+
       - name: Deploy with Helm
         run: |
           helm upgrade --install node-app ./day-9/app/ \
@@ -58,7 +61,7 @@ jobs:
             --set image.tag=${{ github.sha }} \
             --namespace default \
             --create-namespace
- 
+
       - name: Verify Deployment
         run: |
           kubectl rollout status deployment/node-app-deployment --timeout=180s
@@ -66,6 +69,3 @@ jobs:
           kubectl get pods
           kubectl get services
           helm list
- 
- 
- 
